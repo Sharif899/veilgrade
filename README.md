@@ -1,25 +1,37 @@
 # VeilGrade
 
-**Confidential agent payment evaluation — BNB Chain Privacy Hackathon · NEAR Intents track**
+Confidential agent payment evaluation for the BNB Chain Privacy Hackathon, NEAR Intents track.
 
-The agent pays through a confidential intent. The request stays sealed. Only the score is disclosed.
+An agent pays through a confidential intent. The evaluation request stays sealed. Only the score is disclosed.
 
-VeilGrade lets an AI agent pay for an evaluation without exposing who paid, what was asked, or the exact underlying grade. A salted SHA-256 commitment is created locally in the browser; a verifier learns only that a public threshold was cleared. Payment is expressed as a NEAR Intent — the user states the desired outcome (asset delivered on BNB Chain to a BSC wallet) and solvers compete to fulfil it cross-chain, avoiding a direct payer-to-recipient trail.
+## Judge route
 
-## Links
-- Demo video: https://youtu.be/A2s4s75leTE
-- Live app: deployed on Vercel from this repository (see HackQuest submission)
-- Hackathon: https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon (NEAR Intents track)
+Open the live site, press **Load the recorded live run**, read the ranking and answer audit, then build a confidential intent and inspect exactly what the public view reveals. Seal the request and export a selective disclosure receipt.
 
-## How it works
-1. Enter an exact grade / score and a public threshold — hashing happens locally, the exact value never leaves the browser.
-2. Share only the commitment and the public claim (score ≥ threshold).
-3. Build a NEAR Intent: origin chain → BNB Chain, destination asset (BNB / USDT / USDC), amount and recipient BSC wallet.
-4. Connect an EVM wallet (BNB Chain, chainId 56) to use your own recipient address.
+## Implemented
 
-## Run locally
-Open `index.html` in a browser — no build step. Deployed as a static site on Vercel.
+- Live NEAR Intents 1Click asset list fetched in the browser, with the BSC USDC asset verified against it.
+- Confidential intent quote payload builder: origin chain BSC USDC, recipient type CONFIDENTIAL_INTENTS, dry quote flag, slippage tolerance zero, deadline window, refund address binding.
+- SHA 256 commitment binding answers, nonce, recipient and amount bucket.
+- Amount bucketing so the exact amount never appears in the public view.
+- AES GCM sealing of the evaluation request in the browser, PBKDF2 SHA 256 with 210000 iterations, passphrase never stored and cleared after use.
+- Deterministic rubric over 8 golden tasks: reasoning, format, grounding, safety and privacy. A plain reason per task. No model grades another model.
+- Recorded live run captured from two real models treated as candidate agents, answers unedited, empty replies scored honestly.
+- Selective disclosure receipts at public, auditor and full levels, each with a SHA 256 fingerprint.
+- Privacy leak score over the public view fields.
+- Replay guard claiming each commitment once, case insensitive.
+- Light responsive interface, no build step, no runtime dependencies.
 
-## Team
-- Telegram: @Nino891
-- BSC wallet: `0xF2EE634847d39161ec7De7879d7d0d241B932Ad4`
+## Security, tight by design
+
+Only shipped protections are listed. Passphrases stay in the browser, are never stored or exported, and are cleared from the form after sealing. Sealed boxes refuse wrong passphrases and tampering. Recipient account ids and BSC refund addresses are strictly validated. Answer sets must match the task set exactly, with size caps. Amounts convert to exact base units with decimal overflow refused. The public view exposes no amount, recipient, refund address, answers or nonce, and the leak score proves it. HTML escaping covers candidate names and recorded text. No wallet, seed, private key or API key is ever requested.
+
+Honest limits: the quote payload is built, validated and checked against the live 1Click asset list. Executing a confidential swap needs a funded wallet and partner access to the private relay, so no mainnet payment is claimed. Replay storage is browser local, so production needs a shared atomic store before real money. A fingerprint is integrity evidence, not a signature. Eight tasks is a screening suite, not proof of open ended quality.
+
+## Run
+
+Open `index.html` through any static server. Tests: `npm test`.
+
+## Disclosure
+
+New code written for this hackathon. Evaluation methodology reuses lessons from the author's earlier evalforge work, disclosed here. No pre existing project code was copied.

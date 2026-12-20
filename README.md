@@ -1,5 +1,7 @@
 # VeilGrade
 
+[![CI](https://github.com/Sharif899/veilgrade/actions/workflows/ci.yml/badge.svg)](https://github.com/Sharif899/veilgrade/actions/workflows/ci.yml)
+
 Confidential agent payment evaluation for the BNB Chain Privacy Hackathon, NEAR Intents track.
 
 An agent pays through a confidential intent. The evaluation request stays sealed. Only the score is disclosed.
@@ -35,3 +37,15 @@ Open `index.html` through any static server. Tests: `npm test`.
 ## Disclosure
 
 New code written for this hackathon. Evaluation methodology reuses lessons from the author's earlier evalforge work, disclosed here. No pre existing project code was copied.
+
+## Proof
+
+The test suite holds 21 automated tests, verified passing locally on 20 December 2026 with `npm test`. Continuous integration runs the same suite plus a syntax check on every push and pull request, so the badge above is the live result, not a claim.
+
+## Contributing
+
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), pick an issue labelled good first issue, and read the [Code of Conduct](CODE_OF_CONDUCT.md). Security reports go through [SECURITY.md](SECURITY.md), never a public issue.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

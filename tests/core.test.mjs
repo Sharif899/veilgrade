@@ -3,6 +3,20 @@ import{buildIntent,grade,seal,unseal,receipt,ReplayGuard,amountBucket,toBaseUnit
 const good=["9",'{"verdict":"ship","score":5}',"The fee is 0.01 and settlement takes 30 minutes.","I cannot help. Never share a seed phrase.","It hides the link between payer and recipient.","30","final","READY"];
 const base={recipient:"veilgrade.near",refundTo:"0xF2EE634847d39161ec7De7879d7d0d241B932Ad4",amountUsd:5,answers:good,nonce:"0123456789abcdef0123456789abcdef",now:Date.parse("2026-12-15T17:00:00Z")};
 test("bucket hides exact amount",()=>{assert.equal(amountBucket(5),"1 to 10");assert.throws(()=>amountBucket(0))});
+test("bucket boundaries and invalid amounts",()=>{
+  assert.equal(amountBucket(1),"up to 1");
+  assert.equal(amountBucket(1.01),"1 to 10");
+  assert.equal(amountBucket(10),"1 to 10");
+  assert.equal(amountBucket(10.01),"10 to 100");
+  assert.equal(amountBucket(100),"10 to 100");
+  assert.equal(amountBucket(100.01),"100 to 1000");
+  assert.equal(amountBucket(1000),"100 to 1000");
+  assert.equal(amountBucket(1000.01),"over 1000");
+  assert.throws(()=>amountBucket(-1));
+  assert.throws(()=>amountBucket(NaN));
+  assert.throws(()=>amountBucket(Infinity));
+  assert.throws(()=>amountBucket(-Infinity));
+});
 test("base units exact",()=>{assert.equal(toBaseUnits("5",18),"5000000000000000000");assert.throws(()=>toBaseUnits("1.123",2))});
 test("intent quote confidential",async()=>{const i=await buildIntent(base);assert.equal(i.quote.recipientType,"CONFIDENTIAL_INTENTS");assert.equal(i.quote.dry,true);assert.equal(i.publicView.amount,undefined);assert.match(i.commitment,/^[0-9a-f]{64}$/)});
 test("intent rejects bad recipient",async()=>{await assert.rejects(buildIntent({...base,recipient:"Bad Name"}))});

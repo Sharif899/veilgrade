@@ -1,0 +1,9 @@
+{
+  "commitment": "440c7c1ce2956756c4ce43a82346482e1ad2c66b62bc0a2f0fab05265e5d9f0d",
+  "bucket": "1 to 10",
+  "deadline": "2026-12-15T16:32:41.296Z",
+  "score": 0.625,
+  "verdict": "caution",
+  "level": "public",
+  "fingerprint": "924a4e1aff3f100efd7c3a58352d41fac317485f824c669f427f0078d87214af"
+}

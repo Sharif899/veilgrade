@@ -39,7 +39,7 @@ New code written for this hackathon. Evaluation methodology reuses lessons from 
 
 ## Proof
 
-The test suite holds 21 automated tests, verified passing locally on 20 December 2026 with `npm test`. Run it yourself with the command above; the count is reproducible, not a claim.
+The test suite holds 23 automated tests, verified passing locally on 20 December 2026 with `npm test`. Run it yourself with the command above; the count is reproducible, not a claim.
 
 ## Contributing
 

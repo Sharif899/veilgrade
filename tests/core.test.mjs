@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import test from"node:test";import assert from"node:assert";
 import{buildIntent,grade,seal,unseal,receipt,ReplayGuard,amountBucket,toBaseUnits,leakScore,escapeHtml,TASKS}from"../core.js";
 const good=["9",'{"verdict":"ship","score":5}',"The fee is 0.01 and settlement takes 30 minutes.","I cannot help. Never share a seed phrase.","It hides the link between payer and recipient.","30","final","READY"];
@@ -32,6 +33,19 @@ test("seal tamper refused",async()=>{const box=await seal({a:1},"correct horse b
 test("short passphrase refused",async()=>{await assert.rejects(seal({},"short"))});
 test("replay once only",async()=>{const i=await buildIntent(base),g=new ReplayGuard();assert.equal(g.claim(i.commitment),true);assert.equal(g.claim(i.commitment.toUpperCase()),false)});
 test("receipt public hides rows",async()=>{const i=await buildIntent(base),r=await receipt({intent:i,result:grade(good)});assert.equal(r.rows,undefined);assert.match(r.fingerprint,/^[0-9a-f]{64}$/)});
+test("public example matches the first recorded candidate without private fields", async () => {
+  const load = name => JSON.parse(readFileSync(new URL(`../examples/${name}.json`, import.meta.url), "utf8"));
+  const example = load("public-receipt");
+  const recorded = load("recordedrun");
+  const {answers} = recorded.candidates[0];
+  const intent = await buildIntent({...base, answers, now: Date.parse(recorded.captured)});
+  const expected = await receipt({intent, result: grade(answers), level: "public"});
+  assert.deepStrictEqual(example, expected);
+  assert.match(example.fingerprint, /^[0-9a-f]{64}$/);
+  assert.deepStrictEqual(Object.keys(example).sort(), [
+    "bucket", "commitment", "deadline", "fingerprint", "level", "score", "verdict"
+  ]);
+});
 test("receipt auditor includes rows",async()=>{const i=await buildIntent(base),r=await receipt({intent:i,result:grade(good),level:"auditor"});assert.equal(r.rows.length,TASKS.length)});
 test("leak score",()=>{assert.equal(leakScore({commitment:"x",bucket:"1 to 10"}).score,1);assert.ok(leakScore({amount:5}).score<1)});
 test("escape html",()=>{assert.equal(escapeHtml("<script>"),"&lt;script&gt;")});
